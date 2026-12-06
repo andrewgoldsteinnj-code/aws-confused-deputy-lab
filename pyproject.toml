@@ -1,0 +1,9 @@
+[project]
+name = "aws-confused-deputy-lab"
+version = "0.1.0"
+description = "Confused-deputy lab for an AI agent on AWS IAM, simulated locally"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

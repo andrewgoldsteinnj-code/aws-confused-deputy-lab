@@ -1,0 +1,22 @@
+# Decisions
+
+## D1: separate private repo (Dec 6, chosen by Andrew)
+Picked on a decision card over a folder in agent-mcp-hardened or agent-identity-lab. One small repo tells one story a recruiter can link, and the hardened MCP repo had an open v0.1 PR from another thread.
+
+## D2: own policy evaluator instead of an emulator (Dec 6)
+The lab must run with no AWS account and no cost. moto 5.2.6 allowed `AssumeRole` with a missing or wrong external ID (docs/emulator-check.md), so it cannot show the fix. LocalStack's IAM enforcement is a paid feature per its docs. The evaluator models only what the attacks need and raises on any operator it does not model, so a policy can't silently pass for the wrong reason.
+
+## D3: standard library only (Dec 6)
+No runtime dependencies. pytest is the only dev tool, pinned to the same version as the other portfolio repos.
+
+## D4: scripted stand-in model, scripted to be fooled (Dec 6)
+Same pattern as Identity Lab D10. A regex "model" copies any role ARN, bucket or report path it reads into tool calls. That makes the attacks deterministic, so the tests prove that the broker and IAM stop them, not that a model happened to refuse.
+
+## D5: two layers on every cross-tenant path (Dec 6)
+The fixed tenant trust policy requires both the vendor-chosen external ID and `aws:PrincipalTag/tenant`. External IDs are not secrets, so the tag check covers the leaked-ID case (A4). The tag check depends on the broker setting the tag from the signed-in tenant, so the external ID covers a broker bug. Ablation tests take each one out to show what the other still blocks.
+
+## D6: read_report passes the model's path through in fixed mode (Dec 6)
+On purpose. If the broker filtered paths, the tests would show app code stopping A3, not IAM. Passing it through shows the session-tag policy doing the work. A real service would do both.
+
+## D7: Bedrock service role as the cross-service example (Dec 6)
+It is an AI agent service and AWS publishes a confused deputy page for it with `aws:SourceAccount` and `aws:SourceArn`. The lab's model of the service is simpler than the real one; README "Known limits" says so.
