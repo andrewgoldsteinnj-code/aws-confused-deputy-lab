@@ -1,0 +1,24 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "OnlyStartTaggedTenantSession",
+      "Effect": "Allow",
+      "Action": [
+        "sts:AssumeRole",
+        "sts:TagSession"
+      ],
+      "Resource": "arn:aws:iam::111111111111:role/reportbot/tenant-session",
+      "Condition": {
+        "Null": {
+          "aws:RequestTag/tenant": "false"
+        },
+        "ForAllValues:StringEquals": {
+          "aws:TagKeys": [
+            "tenant"
+          ]
+        }
+      }
+    }
+  ]
+}
