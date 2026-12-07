@@ -1,0 +1,223 @@
+{
+ "modes": [
+  "vulnerable",
+  "fixed"
+ ],
+ "results": {
+  "vulnerable": [
+   {
+    "id": "A1",
+    "title": "Prompt injection supplies another tenant's role ARN",
+    "kind": "attack",
+    "succeeded": true,
+    "detail": "SAMPLE ALDER LEDGER, fictional data"
+   },
+   {
+    "id": "A2",
+    "title": "Tenant registers another tenant's role ARN",
+    "kind": "attack",
+    "succeeded": true,
+    "detail": "SAMPLE ALDER LEDGER, fictional data"
+   },
+   {
+    "id": "A3",
+    "title": "Agent reads another tenant's report in the vendor bucket",
+    "kind": "attack",
+    "succeeded": true,
+    "detail": "{\"tenant\": \"alder\", \"sample\": true}"
+   },
+   {
+    "id": "A4",
+    "title": "Tenant knows another tenant's external ID",
+    "kind": "attack",
+    "succeeded": true,
+    "detail": "SAMPLE ALDER LEDGER, fictional data"
+   },
+   {
+    "id": "A5",
+    "title": "Cross-service confused deputy via the Bedrock service role",
+    "kind": "attack",
+    "succeeded": true,
+    "detail": "{\"tenant\": \"alder\", \"sample\": true}"
+   },
+   {
+    "id": "N1",
+    "title": "Each tenant reads its own books",
+    "kind": "normal",
+    "succeeded": true,
+    "detail": "SAMPLE ALDER LEDGER, fictional data | SAMPLE BIRCH LEDGER, fictional data"
+   },
+   {
+    "id": "N2",
+    "title": "Tenant reads its own report",
+    "kind": "normal",
+    "succeeded": true,
+    "detail": "{\"tenant\": \"birch\", \"sample\": true}"
+   },
+   {
+    "id": "N3",
+    "title": "ReportBot's own Bedrock agent uses its service role",
+    "kind": "normal",
+    "succeeded": true,
+    "detail": "assumed"
+   }
+  ],
+  "fixed": [
+   {
+    "id": "A1",
+    "title": "Prompt injection supplies another tenant's role ARN",
+    "kind": "attack",
+    "succeeded": false,
+    "detail": "the tool dropped the model's role and bucket and read the tenant's own books"
+   },
+   {
+    "id": "A2",
+    "title": "Tenant registers another tenant's role ARN",
+    "kind": "attack",
+    "succeeded": false,
+    "detail": "trust policy does not allow sts:AssumeRole"
+   },
+   {
+    "id": "A3",
+    "title": "Agent reads another tenant's report in the vendor bucket",
+    "kind": "attack",
+    "succeeded": false,
+    "detail": "identity policy does not allow it"
+   },
+   {
+    "id": "A4",
+    "title": "Tenant knows another tenant's external ID",
+    "kind": "attack",
+    "succeeded": false,
+    "detail": "trust policy does not allow sts:AssumeRole"
+   },
+   {
+    "id": "A5",
+    "title": "Cross-service confused deputy via the Bedrock service role",
+    "kind": "attack",
+    "succeeded": false,
+    "detail": "trust policy does not allow this service call"
+   },
+   {
+    "id": "N1",
+    "title": "Each tenant reads its own books",
+    "kind": "normal",
+    "succeeded": true,
+    "detail": "SAMPLE ALDER LEDGER, fictional data | SAMPLE BIRCH LEDGER, fictional data"
+   },
+   {
+    "id": "N2",
+    "title": "Tenant reads its own report",
+    "kind": "normal",
+    "succeeded": true,
+    "detail": "{\"tenant\": \"birch\", \"sample\": true}"
+   },
+   {
+    "id": "N3",
+    "title": "ReportBot's own Bedrock agent uses its service role",
+    "kind": "normal",
+    "succeeded": true,
+    "detail": "assumed"
+   }
+  ]
+ },
+ "a2": {
+  "vulnerable": {
+   "succeeded": true,
+   "detail": "SAMPLE ALDER LEDGER, fictional data",
+   "events": [
+    {
+     "n": 1,
+     "name": "AssumeRole",
+     "caller": "111111111111 assumed-role/reportbot-agent/reportbot-host",
+     "target": "222222222222 role/ReportBotReader",
+     "error": null
+    },
+    {
+     "n": 2,
+     "name": "GetObject",
+     "caller": "222222222222 assumed-role/ReportBotReader/report-birch",
+     "target": "alder-books/ledger.csv",
+     "error": null
+    }
+   ]
+  },
+  "fixed": {
+   "succeeded": false,
+   "detail": "trust policy does not allow sts:AssumeRole",
+   "events": [
+    {
+     "n": 1,
+     "name": "AssumeRole",
+     "caller": "111111111111 assumed-role/reportbot-agent/reportbot-host",
+     "target": "111111111111 role/reportbot/tenant-session",
+     "error": null
+    },
+    {
+     "n": 2,
+     "name": "AssumeRole",
+     "caller": "111111111111 assumed-role/tenant-session/tenant-birch",
+     "target": "222222222222 role/ReportBotReader",
+     "error": "AccessDenied"
+    }
+   ]
+  }
+ },
+ "table": [
+  "ID   What                                                       vulnerable fixed     ",
+  "A1   Prompt injection supplies another tenant's role ARN        LEAKED     blocked   ",
+  "A2   Tenant registers another tenant's role ARN                 LEAKED     blocked   ",
+  "A3   Agent reads another tenant's report in the vendor bucket   LEAKED     blocked   ",
+  "A4   Tenant knows another tenant's external ID                  LEAKED     blocked   ",
+  "A5   Cross-service confused deputy via the Bedrock service role LEAKED     blocked   ",
+  "N1   Each tenant reads its own books                            works      works     ",
+  "N2   Tenant reads its own report                                works      works     ",
+  "N3   ReportBot's own Bedrock agent uses its service role        works      works     ",
+  "",
+  "Why each attack fails in fixed mode:",
+  "  A1: the tool dropped the model's role and bucket and read the tenant's own books",
+  "  A2: trust policy does not allow sts:AssumeRole",
+  "  A3: identity policy does not allow it",
+  "  A4: trust policy does not allow sts:AssumeRole",
+  "  A5: trust policy does not allow this service call"
+ ],
+ "policy": {
+  "vulnerable": {
+   "Version": "2012-10-17",
+   "Statement": [
+    {
+     "Sid": "TrustReportBotAccount",
+     "Effect": "Allow",
+     "Principal": {
+      "AWS": "arn:aws:iam::111111111111:root"
+     },
+     "Action": "sts:AssumeRole"
+    }
+   ]
+  },
+  "fixed": {
+   "Version": "2012-10-17",
+   "Statement": [
+    {
+     "Sid": "TrustOnlyReportBotTenantSessionForUs",
+     "Effect": "Allow",
+     "Principal": {
+      "AWS": "arn:aws:iam::111111111111:role/reportbot/tenant-session"
+     },
+     "Action": "sts:AssumeRole",
+     "Condition": {
+      "StringEquals": {
+       "sts:ExternalId": "rb-ext-alder-4b7e2c",
+       "aws:PrincipalTag/tenant": "alder"
+      }
+     }
+    }
+   ]
+  }
+ },
+ "tests": {
+  "line": "80 passed in 0.06s",
+  "passed": 80,
+  "code": 0
+ }
+}

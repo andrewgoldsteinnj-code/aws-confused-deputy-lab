@@ -1,0 +1,130 @@
+WEBVTT
+
+1
+00:00:00.150 --> 00:00:06.917
+How does an AI agent with an AWS role get tricked
+into using the wrong customer's authority?
+
+2
+00:00:06.917 --> 00:00:10.499
+This lab shows it, and shows
+what stops it.
+
+3
+00:00:10.499 --> 00:00:17.665
+It is a model of AWS, not AWS itself, and
+every name here is a made up sample.
+
+4
+00:00:18.568 --> 00:00:25.055
+A software vendor, Report Bot, reads each customer's
+books using a role the customer creates.
+
+5
+00:00:25.055 --> 00:00:27.650
+Here is the victim's trust policy.
+
+6
+00:00:27.650 --> 00:00:32.408
+It trusts the vendor's whole account,
+with no condition at all.
+
+7
+00:00:33.309 --> 00:00:35.606
+Birch Freight is another customer.
+
+8
+00:00:35.606 --> 00:00:40.202
+It registers Alder's role as
+if it were its own.
+
+9
+00:00:40.202 --> 00:00:44.797
+The vendor's agent assumes that role
+and reads Alder's ledger.
+
+10
+00:00:44.797 --> 00:00:47.555
+The log shows both calls succeeding.
+
+11
+00:00:47.555 --> 00:00:48.934
+The data leaked.
+
+12
+00:00:49.838 --> 00:00:51.990
+The fix adds two conditions.
+
+13
+00:00:51.990 --> 00:01:00.170
+The caller must present this customer's own external ID, and
+its session must be tagged with this customer's name.
+
+14
+00:01:00.170 --> 00:01:02.753
+Either one alone stops this attack.
+
+15
+00:01:03.653 --> 00:01:05.577
+Now the same attack again.
+
+16
+00:01:05.577 --> 00:01:12.120
+The agent starts a session tagged with the attacker's
+name, then tries Alder's role, and is refused.
+
+17
+00:01:12.120 --> 00:01:17.893
+That refused call in the log is the signal a
+detection rule would watch for.
+
+18
+00:01:18.803 --> 00:01:21.726
+This is the whole lab in one run.
+
+19
+00:01:21.726 --> 00:01:25.745
+Five attacks, including a prompt
+injection and a cross service call.
+
+20
+00:01:25.745 --> 00:01:31.591
+All five leak in the vulnerable setup and all
+five are blocked in the fixed one.
+
+21
+00:01:31.591 --> 00:01:37.072
+The three normal flows work in both, so
+the fix does not break real use.
+
+22
+00:01:37.984 --> 00:01:39.610
+The automated tests pass.
+
+23
+00:01:39.610 --> 00:01:46.524
+Ablation tests remove one control at a time, so you
+can see which control stops which attack.
+
+24
+00:01:46.524 --> 00:01:52.624
+For example, the leaked external ID attack works
+again once the tenant tag is removed.
+
+25
+00:01:53.539 --> 00:01:54.371
+The limits.
+
+26
+00:01:54.371 --> 00:02:01.860
+This is a model of AWS, not AWS, and it has not
+been checked against a real account.
+
+27
+00:02:01.860 --> 00:02:05.605
+The agent is a script built to be fooled.
+
+28
+00:02:05.605 --> 00:02:08.934
+It covers only the rules
+these attacks need.

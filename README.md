@@ -45,6 +45,9 @@ N2   Tenant reads its own report                                works      works
 N3   ReportBot's own Bedrock agent uses its service role        works      works
 ```
 
+## Recorded demo
+A video with a synthetic voice and closed captions, plus a click-through of the same steps, as plain static files made from a real local run of the model: [demo/README.md](demo/README.md).
+
 ## What is broken, and what fixes it
 
 | ID | Attack | Vulnerable setup | Control that stops it (fixed mode) |
