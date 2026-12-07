@@ -6,3 +6,5 @@ __pycache__/
 .pytest_cache/
 
 *.jsonl
+demo/build/audio/
+demo/build/timeline.json

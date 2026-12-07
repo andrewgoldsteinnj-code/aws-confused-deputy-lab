@@ -8,3 +8,6 @@
 - Ablation tests showing which control stops which attack.
 - moto check written up in docs/emulator-check.md.
 - 80 tests pass locally. CI not set up (GitHub Actions billing is blocked).
+
+## 2026-12-07: recorded demo (D8)
+- Added `demo/`: a video of about 2 minutes 10 seconds (synthetic voice, closed captions, a second copy with captions burned in) and a click-through page. It shows the weak trust policy, attack A2 leaking in the vulnerable setup, the fixed trust policy, the same attack refused, and the full table of five attacks and three normal flows. 80 tests passed during the recording run. Labelled as a model of AWS.

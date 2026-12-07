@@ -20,3 +20,6 @@ On purpose. If the broker filtered paths, the tests would show app code stopping
 
 ## D7: Bedrock service role as the cross-service example (Dec 6)
 It is an AI agent service and AWS publishes a confused deputy page for it with `aws:SourceAccount` and `aws:SourceArn`. The lab's model of the service is simpler than the real one; README "Known limits" says so.
+
+## D8: recorded demo with a synthetic voice (2026-12-07)
+`demo/` holds a captioned video and a click-through page. The terminal in the video replays `demo/build/session.json`, written by `demo/build/capture.py` from a real run of the lab; the recorder stops if the file no longer matches what the narration says. The video is labelled as a model of AWS, as the README is. The voice is Kokoro-82M (Apache-2.0), run on the developer machine by `demo/build/narrate.py`. Andrew approved it for the demos on Dec 7 although VETTED.md in gamejam-vetted has no approved row yet; the script refuses any model or voice file whose SHA-256 differs from the vetting report and loads safetensors only (see D9 in ai-governance-workbench). The demo page has its own security policy (no network, no storage, no third-party scripts).
