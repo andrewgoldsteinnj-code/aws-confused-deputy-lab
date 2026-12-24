@@ -97,7 +97,7 @@ IAM rule it models (`tests/test_policy.py`).
 
 - **This is a model of AWS, not AWS.** The evaluator was written from the public
   IAM docs and has not been checked against a real account yet. Real-AWS checks
-  are listed in `NEXT.md` and need Andrew's OK before anything is deployed.
+  are listed in `NEXT.md`.
 - It models only what the attacks need: identity and trust policies, a few
   condition operators (StringEquals/Like and their negations, ArnEquals/Like,
   Null, Bool, IfExists, ForAllValues/ForAnyValue), and `${aws:PrincipalTag/...}`
