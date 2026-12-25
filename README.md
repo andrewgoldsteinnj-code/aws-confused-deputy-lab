@@ -96,8 +96,10 @@ IAM rule it models (`tests/test_policy.py`).
 ## Known limits
 
 - **This is a model of AWS, not AWS.** The evaluator was written from the public
-  IAM docs and has not been checked against a real account yet. Real-AWS checks
-  are listed in `NEXT.md`.
+  IAM docs. On Dec 25, 2026 it was compared with AWS's IAM policy simulator on 54
+  identity-policy cases and agreed on all 54 ([details and limits](docs/aws-simulator-check.md)).
+  That is the simulator, not a real request, and it did not cover trust policies or
+  cross-account calls. Real-AWS checks are listed in `NEXT.md`.
 - It models only what the attacks need: identity and trust policies, a few
   condition operators (StringEquals/Like and their negations, ArnEquals/Like,
   Null, Bool, IfExists, ForAllValues/ForAnyValue), and `${aws:PrincipalTag/...}`

@@ -6,3 +6,4 @@
 - Add the CI workflow from appsec-pipeline once Actions billing is sorted.
 - A short replay page or diagram of the five attacks for the portfolio site.
 - Map each control to OWASP Agentic Top 10 and NIST 800-53 (AC-6, AC-4) once the agent security standard exists. Not checked yet, so not in the README.
+- Extend the AWS comparison to trust policies and cross-account AssumeRole with real roles in a sandbox account (the simulator check on Dec 25 covered identity policies only). Save the raw simulator output per case next time.

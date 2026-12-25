@@ -14,3 +14,6 @@
 
 ## 2026-12-16: portfolio wording cleanup
 - Removed an approval note from the README limits.
+
+## 2026-12-25: evaluator compared with AWS's policy simulator
+- 54 identity-policy cases, 54 of 54 agree (docs/aws-simulator-check.md, DECISIONS D9). Added `docs/aws-check/` and `tests/test_aws_check_cases.py`. README limit reworded; label stays "a model of AWS".
