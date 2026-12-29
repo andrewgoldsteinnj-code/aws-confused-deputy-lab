@@ -20,3 +20,9 @@
 
 ## 2026-12-29: wording in D1
 - `DECISIONS.md` D1 said one small repo "tells one story a recruiter can link". It now says "that is easy to link to". No code, test or result changed.
+
+## 2026-12-29: CI and baseline files
+- Added `.github/workflows/ci.yml` (tests plus the shared appsec pipeline, pinned), `scripts/check.sh` and `.appsec-check.env`, SECURITY.md, CODEOWNERS, Dependabot config and a PR template, with `tests/test_repo_hygiene.py` (DECISIONS D10).
+- `CLAUDE.md` says to run `scripts/check.sh` before every push or PR. README Run it and Layout mention the script.
+- Fixed bare `pytest` failing on a clean checkout (`No module named 'lab'`): `pyproject.toml` now sets `pythonpath`. `python -m pytest` already worked.
+- No change to the evaluator, attacks, policies or results.

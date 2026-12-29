@@ -29,6 +29,7 @@ it copies any role ARN, bucket or report path it reads into its tool calls.
 ```
 python -m lab          # needs Python 3.10+, no packages
 pip install -r requirements-dev.txt && pytest
+scripts/check.sh     # the tests plus secret, dependency and Semgrep scans, as in CI
 ```
 
 Output:
@@ -76,7 +77,8 @@ lab/world.py     builds the sample accounts from policies/<mode>/
 lab/agent.py     scripted model + broker (vulnerable and fixed)
 lab/attacks.py   A1 to A5 and the normal flows N1 to N3
 policies/        IAM JSON for both modes
-tests/           evaluator semantics, attacks, ablations, policy file checks
+tests/           evaluator semantics, attacks, ablations, policy file checks, repo hygiene
+scripts/         check.sh, the local copy of the CI checks
 ```
 
 ## Why a simulator
