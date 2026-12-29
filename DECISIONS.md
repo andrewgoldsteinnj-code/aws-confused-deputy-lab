@@ -1,7 +1,7 @@
 # Decisions
 
 ## D1: separate private repo (Dec 6, chosen by Andrew)
-Picked on a decision card over a folder in agent-mcp-hardened or agent-identity-lab. One small repo tells one story a recruiter can link, and the hardened MCP repo had an open v0.1 PR from another thread.
+Picked on a decision card over a folder in agent-mcp-hardened or agent-identity-lab. One small repo tells one story that is easy to link to, and the hardened MCP repo had an open v0.1 PR from another thread.
 
 ## D2: own policy evaluator instead of an emulator (Dec 6)
 The lab must run with no AWS account and no cost. moto 5.2.6 allowed `AssumeRole` with a missing or wrong external ID (docs/emulator-check.md), so it cannot show the fix. LocalStack's IAM enforcement is a paid feature per its docs. The evaluator models only what the attacks need and raises on any operator it does not model, so a policy can't silently pass for the wrong reason.
