@@ -19,10 +19,13 @@
 - 54 identity-policy cases, 54 of 54 agree (docs/aws-simulator-check.md, DECISIONS D9). Added `docs/aws-check/` and `tests/test_aws_check_cases.py`. README limit reworded; label stays "a model of AWS".
 
 ## 2026-12-29: wording in D1
-- `DECISIONS.md` D1 said one small repo "tells one story a recruiter can link". It now says "that is easy to link to". No code, test or result changed.
+- `DECISIONS.md` D1 had one sentence about who might link to the repo. It now says "that is easy to link to". No code, test or result changed.
 
 ## 2026-12-29: CI and baseline files
 - Added `.github/workflows/ci.yml` (tests plus the shared appsec pipeline, pinned), `scripts/check.sh` and `.appsec-check.env`, SECURITY.md, CODEOWNERS, Dependabot config and a PR template, with `tests/test_repo_hygiene.py` (DECISIONS D10).
 - `CLAUDE.md` says to run `scripts/check.sh` before every push or PR. README Run it and Layout mention the script.
 - Fixed bare `pytest` failing on a clean checkout (`No module named 'lab'`): `pyproject.toml` now sets `pythonpath`. `python -m pytest` already worked.
 - No change to the evaluator, attacks, policies or results.
+
+## 2026-12-29: progress log wording
+- Reworded the entry above so it no longer quotes the old D1 sentence. No code, test or result changed.
