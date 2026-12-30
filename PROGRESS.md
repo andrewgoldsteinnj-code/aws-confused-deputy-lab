@@ -29,3 +29,10 @@
 
 ## 2026-12-29: progress log wording
 - Reworded the entry above so it no longer quotes the old D1 sentence. No code, test or result changed.
+
+## 2026-12-30: browser page, take out one control (D11)
+- Added `web/`: a static page that opens on the fixed setup. You take out one of six controls, or pick a preset, and it reruns A1 to A5 and N1 to N3. It shows which attacks get through, the cloud log, which control to put back, and the policy file diffs. Files: the page, `web/lab.js` (a JavaScript copy of the lab), `web/explain.js`, `web/controls.json`, and `web/data.js` (made by `scripts/make_web_data.py`).
+- Tests: `tests/test_web_parity.py` (Python and the copy agree on 24,541 generated inputs), `tests/test_web_controls.py` (all 64 combinations of the controls), `tests/test_web_page.py` (security policy, banned calls, labels, hints and diffs), `tests/test_web_mutations.py`. `scripts/mutate_web_copy.py` makes 49 deliberate mistakes in a copy of `lab.js`. 48 are caught and the other cannot change an answer.
+- Looked at in headless Chromium at 1280 and 390 pixels wide: no console errors, no sideways scrolling, no request outside the page's own folder. Not read through by a person yet.
+- Found while porting and not fixed: three evaluator behaviours that differ from the IAM docs (README limits, NEXT.md).
+- CODEOWNERS and the hygiene test now cover `/web/`. No change to the evaluator, the attacks, the policies or the results.
