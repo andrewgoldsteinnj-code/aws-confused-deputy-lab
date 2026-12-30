@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>AWS confused-deputy lab: take out one control</title>
+<meta name="description" content="Five attacks try to make an AI agent, or an AWS service acting for it, hand one customer's data to another. Take controls out of the fixed setup one at a time and see which attack comes back. Runs in your browser. No server, no AWS account.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1>AWS confused-deputy lab: take out one control</h1>
+  <p class="lede">A confused deputy is a service that has real access and gets tricked into using it for someone else. Here the service is ReportBot, a made-up company that runs an AI agent. The agent reads each customer's books from the customer's own AWS account. Birch Freight is a customer who tries five ways to read Alder Bakery's data. The table shows each attack against a weak setup and against a fixed one. Then you take the fixed setup's controls out, one at a time, and see which attack comes back. The page runs a JavaScript copy of the lab's policy checker in your browser. No server runs, nothing leaves your browser, and no AWS account is involved.</p>
+
+  <section aria-labelledby="h-table">
+    <h2 id="h-table">1. Five attacks and three normal uses</h2>
+    <p>A1 to A5 are attacks by Birch Freight on Alder Bakery. N1 to N3 are normal uses that must keep working, because a fix that breaks them is not a fix. The weak setup trusts the vendor's whole account and lets the agent pick any role. The fixed setup adds the controls in step 2. Pick an ID to see what happened inside, in step 3.</p>
+    <div class="scroll">
+      <table class="matrix">
+        <caption class="small">What each attack or normal use does in each setup</caption>
+        <thead>
+          <tr><th scope="col">What</th><th scope="col">Weak setup</th><th scope="col" id="fixed-head">Fixed setup</th></tr>
+        </thead>
+        <tbody id="results-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-controls">
+    <h2 id="h-controls">2. Take out a control</h2>
+    <p>Each box below is one control in the fixed setup. Untick it to take it out and the fixed column runs again. Or start from one of these:</p>
+    <div class="buttons" id="presets"></div>
+    <fieldset>
+      <legend>Controls in the fixed setup (ticked means it is in place)</legend>
+      <ul class="controls" id="controls"></ul>
+    </fieldset>
+    <p class="buttons"><button type="button" id="reset">Put everything back</button></p>
+    <div class="result" id="summary" aria-live="polite"></div>
+  </section>
+
+  <section aria-labelledby="h-detail">
+    <h2 id="h-detail">3. What happened inside</h2>
+    <p>The lab keeps a CloudTrail-style log of every call. A refused request is in it too, and that is what a detection rule would watch for. Pick a row to see its log in both setups.</p>
+    <div id="detail"></div>
+  </section>
+
+  <section aria-labelledby="h-files">
+    <h2 id="h-files">4. The policy files</h2>
+    <p>These are the fixed setup's IAM policy files that your choices can change, as plain JSON. A line starting with a minus sign is one you took out, and a plus sign marks a line that replaced it. They are the same files the Python lab reads.</p>
+    <div id="files"></div>
+    <p class="small" id="careful-note" hidden>The careful tool is ReportBot's own code, not a policy file, so taking it out changes no file here.</p>
+  </section>
+
+  <footer>
+    <p>Every account, company, bucket and ID here is a made-up sample. The real lab is Python and runs from the command line; see the <a href="https://github.com/andrewgoldsteinnj-code/aws-confused-deputy-lab">code on GitHub</a>.</p>
+    <p>Limits: this is a model of AWS, not AWS. The policy checker was written from the public IAM documentation. On Dec 25, 2026 the Python version was compared with AWS's own policy simulator on 54 identity-policy cases and agreed on all 54. That check did not cover trust policies or calls between accounts, which is most of what this page shows. The agent's model is a script that copies any role, bucket or report path it reads, so it shows what happens when a model is fooled, not how often a real one is. This page is a JavaScript copy of the Python, kept honest by a test that runs both on more than 20,000 inputs, not the Python itself. It can take out the six controls above and nothing else, not edit a policy freely. Built with Claude Code.</p>
+  </footer>
+</main>
+<script src="data.js"></script>
+<script src="lab.js"></script>
+<script src="explain.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

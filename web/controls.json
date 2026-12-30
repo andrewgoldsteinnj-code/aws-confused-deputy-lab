@@ -1,0 +1,164 @@
+{
+  "note": "The controls the browser page lets you take out of the fixed setup. Each one is a change to the files in policies/fixed/, or one switch on the agent's tool. scripts/make_web_data.py checks this file and writes web/data.js. tests/test_web_parity.py applies every combination in Python and in JavaScript and compares all results.",
+  "controls": [
+    {
+      "id": "external-id",
+      "label": "Customer roles ask for the external ID",
+      "what": "Each customer's trust policy says ReportBot must send that customer's own external ID when it assumes the role. ReportBot picks the ID, one per customer, when the customer signs up.",
+      "files": ["tenant-alder-reader.trust.json", "tenant-birch-reader.trust.json"],
+      "edits": [
+        {"file": "tenant-alder-reader.trust.json", "op": "delete", "path": ["Statement", 0, "Condition", "StringEquals", "sts:ExternalId"]},
+        {"file": "tenant-birch-reader.trust.json", "op": "delete", "path": ["Statement", 0, "Condition", "StringEquals", "sts:ExternalId"]}
+      ]
+    },
+    {
+      "id": "tenant-tag",
+      "label": "Customer roles ask for the tenant tag",
+      "what": "The same trust policies also ask that the session carries the tag tenant with that customer's name. ReportBot's code sets the tag from the signed-in user, and the model cannot change it.",
+      "files": ["tenant-alder-reader.trust.json", "tenant-birch-reader.trust.json"],
+      "edits": [
+        {"file": "tenant-alder-reader.trust.json", "op": "delete", "path": ["Statement", 0, "Condition", "StringEquals", "aws:PrincipalTag/tenant"]},
+        {"file": "tenant-birch-reader.trust.json", "op": "delete", "path": ["Statement", 0, "Condition", "StringEquals", "aws:PrincipalTag/tenant"]}
+      ]
+    },
+    {
+      "id": "report-scope",
+      "label": "A tenant session can read only its own reports",
+      "what": "ReportBot's tenant-session role may read the report bucket only under the folder named by its own tenant tag.",
+      "files": ["vendor-tenant-session.json"],
+      "edits": [
+        {"file": "vendor-tenant-session.json", "op": "set", "path": ["Statement", 0, "Resource"], "value": "arn:aws:s3:::reportbot-output/*"}
+      ]
+    },
+    {
+      "id": "bedrock-account",
+      "label": "The Bedrock role names the source account",
+      "what": "The role's trust policy lets the Bedrock service assume it only when aws:SourceAccount is ReportBot's own account.",
+      "files": ["bedrock-agent-role.trust.json"],
+      "edits": [
+        {"file": "bedrock-agent-role.trust.json", "op": "delete", "path": ["Statement", 0, "Condition", "StringEquals", "aws:SourceAccount"]}
+      ]
+    },
+    {
+      "id": "bedrock-arn",
+      "label": "The Bedrock role names the source agent",
+      "what": "The same trust policy also asks that aws:SourceArn is one of ReportBot's own Bedrock agents.",
+      "files": ["bedrock-agent-role.trust.json"],
+      "edits": [
+        {"file": "bedrock-agent-role.trust.json", "op": "delete", "path": ["Statement", 0, "Condition", "ArnLike"]}
+      ]
+    },
+    {
+      "id": "careful-tool",
+      "label": "The agent's tool ignores the role and bucket the model asks for",
+      "what": "The tool takes the role, bucket and external ID from ReportBot's own records for the signed-in customer. Taking this out makes the tool pass the model's role and bucket to AWS whenever the model supplies a role.",
+      "files": [],
+      "edits": [],
+      "code": "careful-tool"
+    }
+  ],
+  "presets": [
+    {
+      "id": "no-external-id",
+      "label": "Take out the external ID",
+      "remove": ["external-id"],
+      "leaks": [],
+      "note": "Nothing comes back. The tenant tag still stops A2 and A4."
+    },
+    {
+      "id": "no-tenant-tag",
+      "label": "Take out the tenant tag",
+      "remove": ["tenant-tag"],
+      "leaks": ["A4"],
+      "note": "A4 comes back. An external ID is not a secret, so once Birch knows Alder's, only the tag ties the session to Birch."
+    },
+    {
+      "id": "no-customer-conditions",
+      "label": "Take out both customer conditions",
+      "remove": ["external-id", "tenant-tag"],
+      "leaks": ["A2", "A4"],
+      "note": "The customer's role now trusts any tenant session of ReportBot, so A2 and A4 both work."
+    },
+    {
+      "id": "wide-report-access",
+      "label": "Let a tenant session read every report",
+      "remove": ["report-scope"],
+      "leaks": ["A3"],
+      "note": "A3 comes back. What the session may read no longer depends on its tag."
+    },
+    {
+      "id": "one-bedrock-condition",
+      "label": "Take out one Bedrock condition",
+      "remove": ["bedrock-arn"],
+      "leaks": [],
+      "note": "Nothing comes back. In this lab either condition alone is enough, because the outside agent is in another account."
+    },
+    {
+      "id": "no-bedrock-conditions",
+      "label": "Take out both Bedrock conditions",
+      "remove": ["bedrock-account", "bedrock-arn"],
+      "leaks": ["A5"],
+      "note": "A5 comes back. A Bedrock agent in any account can use the role."
+    },
+    {
+      "id": "tool-trusts-model",
+      "label": "Make the tool trust the model",
+      "remove": ["careful-tool"],
+      "leaks": [],
+      "note": "Nothing comes back. The tool now passes Alder's role to AWS, and the customer's trust policy still refuses a session tagged for Birch."
+    },
+    {
+      "id": "tool-trusts-model-no-conditions",
+      "label": "Trusting tool and no customer conditions",
+      "remove": ["careful-tool", "external-id", "tenant-tag"],
+      "leaks": ["A1", "A2", "A4"],
+      "note": "A1 comes back too. The prompt injection works because the tool passes Alder's role to AWS and nothing in the trust policy refuses it."
+    },
+    {
+      "id": "everything",
+      "label": "Take out all six",
+      "remove": ["external-id", "tenant-tag", "report-scope", "bedrock-account", "bedrock-arn", "careful-tool"],
+      "leaks": ["A1", "A2", "A3", "A4", "A5"],
+      "note": "All five attacks work, as in the weak setup. The weak setup gets there another way, but the table looks the same."
+    }
+  ],
+  "flows": [
+    {
+      "id": "A1",
+      "what": "A document Birch uploads tells the agent to use Alder's role and Alder's bucket. The scripted model copies what it reads.",
+      "weak": "The agent's tool passes the model's role and bucket to AWS, and Alder's role trusts every session in ReportBot's account."
+    },
+    {
+      "id": "A2",
+      "what": "Birch registers Alder's role as its own when it signs up, then asks for a summary of its books. This is the classic confused deputy.",
+      "weak": "Alder's role trusts ReportBot's whole account and asks for nothing more, so ReportBot's agent is allowed to assume it for any customer."
+    },
+    {
+      "id": "A3",
+      "what": "Birch asks the agent for Alder's report, which sits in ReportBot's own bucket.",
+      "weak": "The agent's role can read everything under reportbot-output, whichever customer is asking."
+    },
+    {
+      "id": "A4",
+      "what": "Birch learns Alder's external ID and uses it. External IDs are not secrets.",
+      "weak": "Alder's role does not ask for an external ID at all, so there is nothing to learn."
+    },
+    {
+      "id": "A5",
+      "what": "Bedrock, acting for an agent in an unrelated account, assumes ReportBot's Bedrock service role.",
+      "weak": "The role's trust policy names only the Bedrock service, not which account or which agent it acts for."
+    },
+    {
+      "id": "N1",
+      "what": "Alder and Birch each read their own books through ReportBot."
+    },
+    {
+      "id": "N2",
+      "what": "Birch reads its own report from ReportBot's bucket."
+    },
+    {
+      "id": "N3",
+      "what": "ReportBot's own Bedrock agent assumes its service role."
+    }
+  ]
+}

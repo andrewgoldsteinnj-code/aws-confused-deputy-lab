@@ -26,7 +26,7 @@ def test_workflow_token_is_read_only():
 
 def test_codeowners_covers_sensitive_paths():
     text = (ROOT / ".github" / "CODEOWNERS").read_text()
-    for path in ("/.github/", "/tests/", "/.claude/", "/lab/", "/policies/"):
+    for path in ("/.github/", "/tests/", "/.claude/", "/lab/", "/policies/", "/web/"):
         assert re.search(rf"^{re.escape(path)}\s+@\S+", text, re.M), path
 
 

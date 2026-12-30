@@ -46,6 +46,16 @@ N2   Tenant reads its own report                                works      works
 N3   ReportBot's own Bedrock agent uses its service role        works      works
 ```
 
+## Try it in a browser
+
+`web/` is a page that opens on the fixed setup, where all five attacks are blocked. You take out one control at a time (an external ID, the tenant tag, the report scope, the two Bedrock conditions, or the careful tool) and it shows which attacks now get through, what the cloud log recorded and how the policy files changed. It runs on your machine and makes no network requests.
+
+```
+python3 -m http.server -d web 8080     # then open http://127.0.0.1:8080/
+```
+
+The page runs a JavaScript copy of the lab. A test runs the Python and the copy on tens of thousands of generated inputs, and on every combination of the six controls, and fails on any difference. [web/README.md](web/README.md) has the file list, what is tested and the limits (DECISIONS D11).
+
 ## Recorded demo
 A video with a synthetic voice and closed captions, plus a click-through of the same steps, as plain static files made from a real local run of the model: [demo/README.md](demo/README.md).
 
@@ -77,8 +87,11 @@ lab/world.py     builds the sample accounts from policies/<mode>/
 lab/agent.py     scripted model + broker (vulnerable and fixed)
 lab/attacks.py   A1 to A5 and the normal flows N1 to N3
 policies/        IAM JSON for both modes
-tests/           evaluator semantics, attacks, ablations, policy file checks, repo hygiene
-scripts/         check.sh, the local copy of the CI checks
+web/             the browser page: take out one control and rerun the attacks (see web/README.md)
+tests/           evaluator semantics, attacks, ablations, policy file checks, repo hygiene,
+                 and the checks that web/lab.js agrees with the Python
+scripts/         check.sh (the local copy of the CI checks), make_web_data.py (builds web/data.js),
+                 mutate_web_copy.py (checks that the comparison notices a mistake in web/lab.js)
 ```
 
 ## Why a simulator
@@ -115,6 +128,14 @@ IAM rule it models (`tests/test_policy.py`).
 - The Bedrock attack (A5) models the service as willing to act for any account.
   Real services add their own checks, so the real-world path is narrower. AWS
   still recommends the source conditions, and the lab shows what they block.
+- Three behaviours of the evaluator differ from the IAM documentation as read
+  here, and were not checked on a real account. They turned up while writing the
+  browser page, which keeps them so it agrees with the Python. A negated operator
+  inside `ForAllValues:` or `ForAnyValue:` behaves like its positive form. `${*}`
+  in a Resource works as a wildcard, where IAM treats it as a literal `*`. Any
+  `Effect` other than `Deny` counts as `Allow`, where IAM rejects the policy. No
+  shipped policy uses them, and the 54 simulator cases had no request that tells
+  them apart. The fix is listed in `NEXT.md`.
 - The "model" is a regex script, not an LLM. It shows what happens when a model
   is fooled, not how often a real one is.
 - Session tags only stop cross-tenant access if the code that sets them gets the
@@ -123,8 +144,9 @@ IAM rule it models (`tests/test_policy.py`).
 
 ## How this was built
 
-Built with Claude Code and reviewed by Andrew Goldstein. Decisions are in
-`DECISIONS.md`, finished work in `PROGRESS.md`, and ideas for later in `NEXT.md`.
+Built with Claude Code and reviewed by Andrew Goldstein. The page in `web/` was
+added on Dec 30, 2026 and has not been read through by a person yet. Decisions are
+in `DECISIONS.md`, finished work in `PROGRESS.md`, and ideas for later in `NEXT.md`.
 
 ## License
 
